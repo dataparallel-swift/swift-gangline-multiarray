@@ -35,6 +35,15 @@ let package = Package(
                 .product(name: "MultiArray", package: "swift-multiarray"),
             ]
         ),
+        .executableTarget(
+            name: "VectorizationBenchmark",
+            dependencies: [
+                "GanglineMultiArray",
+                .product(name: "GanglineSequential", package: "swift-gangline"),
+                .product(name: "GanglineMulticore", package: "swift-gangline"),
+            ],
+            path: "Benchmarks/Vectorization"
+        ),
         .testTarget(
             name: "GanglineMultiArrayTests",
             dependencies: [
