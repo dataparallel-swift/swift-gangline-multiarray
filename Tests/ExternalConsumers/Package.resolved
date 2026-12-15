@@ -1,0 +1,33 @@
+{
+  "originHash" : "cd6fa3f9e32667bf3609a0599ce2431f16267cf89e75dfecac7845391654baf8",
+  "pins" : [
+    {
+      "identity" : "swift-gangline",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/dataparallel-swift/swift-gangline.git",
+      "state" : {
+        "revision" : "edd83279826258842e58d3d36df6ae1e70195dea",
+        "version" : "0.1.0"
+      }
+    },
+    {
+      "identity" : "swift-multiarray",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/dataparallel-swift/swift-multiarray.git",
+      "state" : {
+        "revision" : "af3bd9e2c475c518978c7bf8b7e4eea9c25c0cd7",
+        "version" : "3.1.0"
+      }
+    },
+    {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-syntax.git",
+      "state" : {
+        "revision" : "79e4b74a295b6eb74a8b585e3a39d29e70c1dbd1",
+        "version" : "603.0.2"
+      }
+    }
+  ],
+  "version" : 3
+}
