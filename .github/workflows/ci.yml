@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    container: swift:6.4.0-noble
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install preflight tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl ripgrep unzip
+          scripts/install-swiftformat.sh
+          scripts/install-swiftlint.sh
+      - name: Check formatting, lint and scripts
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          scripts/preflight.sh
+          bash scripts/tests/validation-scripts.sh
+
+  linux:
+    name: Linux / Swift ${{ matrix.swift }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ["6.2.4", "6.4.0"]
+    container: swift:${{ matrix.swift }}-noble
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test release and external consumers
+        run: scripts/check-linux.sh --log-dir .build/ci-logs tests consumers
+      - name: Test debug and external consumers
+        if: matrix.swift == '6.4.0'
+        run: scripts/check-linux.sh --log-dir .build/ci-logs --configuration debug tests consumers
+      - name: Check code generation, documentation and benchmarks
+        if: matrix.swift == '6.4.0'
+        run: scripts/check-linux.sh --log-dir .build/ci-logs codegen docs benchmarks
+      - name: Run AddressSanitizer
+        if: matrix.swift == '6.4.0'
+        run: scripts/check-linux.sh --log-dir .build/ci-logs asan
+      - name: Retain validation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-swift-${{ matrix.swift }}-logs
+          path: .build/ci-logs/
+
+  thread-sanitizer:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set a compatible address layout for ThreadSanitizer
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: Run ThreadSanitizer
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" --workdir /workspace \
+            swift:6.4.0-noble scripts/check-linux.sh --log-dir .build/ci-logs tsan
+      - name: Retain validation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tsan-logs
+          path: .build/ci-logs/
