@@ -1,26 +1,30 @@
 # Integration validation
 
-Noble Linux on aarch64 is the reference environment. The integration suite
-and external consumer pass in debug and release with Swift 6.4.0 and Gangline
-0.1.0. Both also pass in release with Swift 6.2.4. macOS can run these checks
-through Podman.
+GitHub Actions runs release tests and external consumers on aarch64 Noble
+Linux with Swift 6.2.4, 6.3.3 and 6.4.4. The Swift 6.4.4 jobs also run debug
+tests and consumers, code generation, DocC, benchmark smoke and sanitiser
+checks. The macOS 26 job uses the runner’s default Xcode for native debug
+and release tests and a release consumer run.
 
 ## Reproduction
 
-Set up the dependency checkouts as described in the
-[build instructions](../README.md#build-from-source).
+SwiftPM fetches the released dependencies by default. See the
+[build instructions](../README.md#build-from-source) for local overrides.
 
 From macOS, use the logged container-aware dispatcher:
 
 ```sh
-scripts/check-linux.sh --swift 6.3.3 --configuration debug tests consumers
+scripts/check-linux.sh --swift 6.2.4 tests consumers
 scripts/check-linux.sh --swift 6.3.3 tests consumers
-scripts/check-linux.sh --swift 6.4.0 --configuration debug tests consumers
-scripts/check-linux.sh --swift 6.4.0 tests consumers codegen
-scripts/check-linux.sh --swift 6.4.0 asan tsan docs benchmarks
+scripts/check-linux.sh --swift 6.4.4 --configuration debug tests consumers
+scripts/check-linux.sh --swift 6.4.4 tests consumers codegen
+scripts/check-linux.sh --swift 6.4.4 asan tsan docs benchmarks
 bash scripts/tests/validation-scripts.sh
 scripts/preflight.sh
 ```
+
+Run the test suite natively on macOS with `scripts/test-macos.sh`. Set
+`SWIFT_BUILD_CONFIGURATION=debug` for a debug build.
 
 Each toolchain/check/configuration gets separate scratch storage beneath
 `.build/checks`, with combined logs in its toolchain's `logs` directory. Select

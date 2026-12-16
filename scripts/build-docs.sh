@@ -19,7 +19,7 @@ Options:
 Environment:
   DOCC_BUILD_DIR  Absolute output directory inside this checkout; default .build/docc.
   DOCC_PORT       Preview port; default 0 selects an available port.
-  SWIFT_IMAGE     Container image on macOS; default swift:6.4.0-noble.
+  SWIFT_IMAGE     Container image on macOS; default swift:6.4.4-noble.
   SWIFT_SCRATCH_PATH  Reuse the normal package build directory by default.
 HELP
 }

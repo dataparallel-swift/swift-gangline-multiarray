@@ -110,7 +110,7 @@ grep -Fxq 'container stderr' "${scratch}/container.log"
 unset MOCK_CONTAINER_STATUS
 
 relative="${scratch#"${ROOT_DIR}/"}"
-expect_status 0 bash scripts/check-linux.sh --swift 6.4.0 --scratch-root "${relative}/builds" \
+expect_status 0 bash scripts/check-linux.sh --swift 6.4.4 --scratch-root "${relative}/builds" \
   --log-dir "${scratch}/logs" tests codegen consumers asan tsan benchmarks docs
 expect_trace '<bash><scripts/test-linux.sh><-j><4><-Xswiftc><-strict-concurrency=complete><-Xswiftc><-warnings-as-errors>'
 expect_trace '<bash><scripts/test-asan-linux.sh><-j><4>'
@@ -124,7 +124,7 @@ expect_trace '<MULTIARRAY_PATH=/dependencies/swift-multiarray>'
 expect_trace '/tests-release'
 expect_trace '/asan-debug'
 expect_trace '/tsan-debug'
-expect_trace '<docker.io/library/swift:6.4.0-noble>'
+expect_trace '<docker.io/library/swift:6.4.4-noble>'
 expect_status 0 bash scripts/check-linux.sh --log-dir "${scratch}/logs" tests -- --filter 'test name'
 expect_trace '<--filter><test name>'
 before="$(grep -Fc 'scripts/run-benchmark.sh' "${MOCK_TRACE}")"

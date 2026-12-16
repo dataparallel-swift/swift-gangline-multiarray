@@ -66,7 +66,7 @@ case "$(uname -s)" in
     ;;
 esac
 
-readonly SWIFT_IMAGE="${SWIFT_IMAGE:-docker.io/library/swift:6.4.0-noble}"
+readonly SWIFT_IMAGE="${SWIFT_IMAGE:-docker.io/library/swift:6.4.4-noble}"
 # Accept host paths inside this checkout as well as container-relative paths.
 if [[ "${SWIFT_SCRATCH_PATH:-}" == "${ROOT_DIR}/"* ]]; then
   export SWIFT_SCRATCH_PATH="/workspace${SWIFT_SCRATCH_PATH#"${ROOT_DIR}"}"

@@ -18,7 +18,7 @@ jobs:
   preflight:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
-    container: swift:6.4.0-noble
+    container: swift:6.4.4-noble
     steps:
       - uses: actions/checkout@v7
       - name: Install preflight tools
@@ -40,20 +40,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        swift: ["6.2.4", "6.4.0"]
+        include:
+          - swift: "6.2.4"
+          - swift: "6.3.3"
+          - swift: "6.4.4"
+            extended: true
     container: swift:${{ matrix.swift }}-noble
     steps:
       - uses: actions/checkout@v7
       - name: Test release and external consumers
         run: scripts/check-linux.sh --log-dir .build/ci-logs tests consumers
       - name: Test debug and external consumers
-        if: matrix.swift == '6.4.0'
+        if: matrix.extended
         run: scripts/check-linux.sh --log-dir .build/ci-logs --configuration debug tests consumers
       - name: Check code generation, documentation and benchmarks
-        if: matrix.swift == '6.4.0'
+        if: matrix.extended
         run: scripts/check-linux.sh --log-dir .build/ci-logs codegen docs benchmarks
       - name: Run AddressSanitizer
-        if: matrix.swift == '6.4.0'
+        if: matrix.extended
         run: scripts/check-linux.sh --log-dir .build/ci-logs asan
       - name: Retain validation logs
         if: always()
@@ -61,6 +65,32 @@ jobs:
         with:
           name: linux-swift-${{ matrix.swift }}-logs
           path: .build/ci-logs/
+
+  macos:
+    name: macOS 26 / Xcode
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Report toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Test debug
+        env:
+          SWIFT_BUILD_CONFIGURATION: debug
+          SWIFT_SCRATCH_PATH: ${{ runner.temp }}/swift-gangline-multiarray-debug
+        run: scripts/test-macos.sh -j 4 -Xswiftc -strict-concurrency=complete -Xswiftc -warnings-as-errors
+      - name: Test release
+        env:
+          SWIFT_SCRATCH_PATH: ${{ runner.temp }}/swift-gangline-multiarray-release
+        run: scripts/test-macos.sh -j 4 -Xswiftc -strict-concurrency=complete -Xswiftc -warnings-as-errors
+      - name: Run external consumer
+        run: |
+          swift run --package-path Tests/ExternalConsumers \
+            --scratch-path "$RUNNER_TEMP/swift-gangline-multiarray-consumer" \
+            --configuration release -j 4 \
+            -Xswiftc -strict-concurrency=complete -Xswiftc -warnings-as-errors Consumer
 
   thread-sanitizer:
     runs-on: ubuntu-24.04-arm
@@ -73,7 +103,7 @@ jobs:
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/workspace" --workdir /workspace \
-            swift:6.4.0-noble scripts/check-linux.sh --log-dir .build/ci-logs tsan
+            swift:6.4.4-noble scripts/check-linux.sh --log-dir .build/ci-logs tsan
       - name: Retain validation logs
         if: always()
         uses: actions/upload-artifact@v4

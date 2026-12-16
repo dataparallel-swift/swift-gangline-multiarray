@@ -25,7 +25,7 @@ On native Linux the installed compiler is used, regardless of --swift/--image.
 EOF
 }
 
-image="${SWIFT_IMAGE:-docker.io/library/swift:6.4.0-noble}"
+image="${SWIFT_IMAGE:-docker.io/library/swift:6.4.4-noble}"
 configuration="${SWIFT_BUILD_CONFIGURATION:-release}"
 scratch_root=.build/checks
 log_dir=
